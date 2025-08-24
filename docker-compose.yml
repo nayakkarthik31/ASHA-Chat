@@ -1,0 +1,55 @@
+
+
+services:
+  # Flutter Web Frontend (Development placeholder)
+  flutter-web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "9000:80"
+    depends_on:
+      - flask-backend
+    environment:
+      - FLASK_API_URL=http://flask-backend:9001
+    networks:
+      - chat-network
+
+  # Flask Backend
+  flask-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "9001:9001"
+    depends_on:
+      - postgres
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres:9002/chatdb
+      - FLASK_ENV=development
+      - OPEN_WEBUI_URL=http://localhost:3000
+    volumes:
+      - ./backend:/app
+    networks:
+      - chat-network
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    ports:
+      - "9002:5432"
+    environment:
+      - POSTGRES_DB=chatdb
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - chat-network
+
+volumes:
+  postgres_data:
+
+networks:
+  chat-network:
+    driver: bridge
